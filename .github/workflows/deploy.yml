@@ -1,0 +1,52 @@
+name: Deploy to GCP
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Cloud Functions
+        run: |
+          gcloud functions deploy info-curator-batch \
+            --gen2 \
+            --runtime=python310 \
+            --region=asia-northeast1 \
+            --source=. \
+            --entry-point=run_curation_batch \
+            --trigger-http \
+            --timeout=540s \
+            --no-allow-unauthenticated \
+            --set-env-vars SERPAPI_KEY=${{ secrets.SERPAPI_KEY }} \
+            --set-env-vars GOOGLE_API_KEY=${{ secrets.GOOGLE_API_KEY }} \
+            --set-env-vars GMAIL_USER=${{ secrets.GMAIL_USER }} \
+            --set-env-vars GMAIL_APP_PASSWORD=${{ secrets.GMAIL_APP_PASSWORD }} \
+            --set-env-vars GCP_PROJECT=${{ secrets.GCP_PROJECT }}
+
+      - name: Deploy Cloud Run
+        run: |
+          gcloud run deploy curator-admin \
+            --source=. \
+            --region=asia-northeast1 \
+            --allow-unauthenticated \
+            --set-env-vars ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }} \
+            --clear-base-image

@@ -1,0 +1,8 @@
+google-cloud-firestore
+google-generativeai>=0.8.0
+google-search-results
+requests
+beautifulsoup4
+firebase-admin
+functions-framework
+streamlit>=1.30.0

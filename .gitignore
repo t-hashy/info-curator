@@ -1,0 +1,9 @@
+# 鍵ファイルは絶対に除外
+*.json
+secrets/
+
+# Pythonの一時ファイル
+__pycache__/
+*.pyc
+.venv/
+env/
